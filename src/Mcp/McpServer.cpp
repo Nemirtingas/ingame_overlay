@@ -22,6 +22,7 @@
 #ifdef INGAMEOVERLAY_MCP_IMGUI_INSPECTOR
 #include "McpImGuiInspector.h"
 #endif
+#include "McpInjectedInput.h"
 #include "McpJson.h"
 #include "McpPng.h"
 #include "McpTransport.h"
@@ -473,7 +474,8 @@ McpToolResult_t McpServerInternal_t::_ToolMouse(McpJson_t const& arguments)
     return _RunTool([=]()
     {
         // ImGui trickles the queued events, so a click spans over several frames.
-        auto& io = ImGui::GetIO();
+        McpInjectedInput_t input;
+        auto& io = input.IO();
         io.AddMousePosEvent(posX, posY);
         if (actionName == "click" || actionName == "down")
             io.AddMouseButtonEvent(buttonIndex, true);
@@ -505,7 +507,8 @@ McpToolResult_t McpServerInternal_t::_ToolKey(McpJson_t const& arguments)
             if (keyName != ImGui::GetKeyName(imguiKey))
                 continue;
 
-            auto& io = ImGui::GetIO();
+            McpInjectedInput_t input;
+            auto& io = input.IO();
             if (actionName == "press" || actionName == "down")
                 io.AddKeyEvent(imguiKey, true);
             if (actionName == "press" || actionName == "up")
@@ -1019,7 +1022,8 @@ McpToolResult_t McpServerInternal_t::_CallTool(std::string const& name, McpJson_
         const std::string value = text->String;
         return _RunTool([value]()
         {
-            ImGui::GetIO().AddInputCharactersUTF8(value.c_str());
+            McpInjectedInput_t input;
+            input.IO().AddInputCharactersUTF8(value.c_str());
             return std::string("{\"queued\":true}");
         });
     }

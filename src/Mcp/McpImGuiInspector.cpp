@@ -19,6 +19,7 @@
 
 #include "McpImGuiInspector.h"
 #include "McpImGuiHooks.h"
+#include "McpInjectedInput.h"
 
 #include <imgui_internal.h>
 
@@ -1169,7 +1170,8 @@ std::string McpImGuiMouseOnItem(ImGuiID windowId, ImVec2 pos, int button, int cl
     BringToFront(window);
 
     // ImGui trickles the queued events, so the clicks span over several frames.
-    auto& io = ImGui::GetIO();
+    McpInjectedInput_t input;
+    auto& io = input.IO();
     io.AddMousePosEvent(pos.x, pos.y);
     for (int i = 0; i < clicks; ++i)
     {
@@ -1228,7 +1230,8 @@ std::string McpImGuiReplaceText(ImGuiID id, std::string const& text, bool submit
 
     // The typed text replaces the selection.
     state->SelectAll();
-    auto& io = g.IO;
+    McpInjectedInput_t input;
+    auto& io = input.IO();
     if (text.empty())
     {
         io.AddKeyEvent(ImGuiKey_Delete, true);

@@ -305,6 +305,7 @@ if(${INGAMEOVERLAY_BUILD_MCP})
   # inert until it installs its listener.
   target_sources(ingame_overlay
     PRIVATE
+    src/Mcp/McpInjectedInput.h
     src/Mcp/McpJson.cpp
     src/Mcp/McpJson.h
     src/Mcp/McpPng.cpp
