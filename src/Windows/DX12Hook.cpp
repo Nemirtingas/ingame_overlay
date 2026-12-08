@@ -131,6 +131,10 @@ bool DX12Hook_t::StartHook(std::function<void()> keyCombinationCallback, ToggleK
             return false;
         }
 
+        // HookFunction/method_setImplementation publishes callbacks immediately (BeginHook/EndHook
+        // are not a transaction). A first present may run before StartHook returns.
+        _ImGuiFontAtlas = imguiFontAtlas;
+
         if (!WindowHook_t::Inst()->StartHook(keyCombinationCallback, toggleKeys, toggleKeysCount))
             return false;
 
@@ -152,7 +156,6 @@ bool DX12Hook_t::StartHook(std::function<void()> keyCombinationCallback, ToggleK
 
         INGAMEOVERLAY_INFO("Hooked DirectX 12");
         _Hooked = true;
-        _ImGuiFontAtlas = imguiFontAtlas;
     }
     return true;
 }

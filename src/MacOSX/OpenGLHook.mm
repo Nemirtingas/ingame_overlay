@@ -61,6 +61,10 @@ bool OpenGLHook_t::StartHook(std::function<void()> keyCombinationCallback, Toggl
             return false;
         }
 
+        // HookFunction/method_setImplementation publishes callbacks immediately (BeginHook/EndHook
+        // are not a transaction). A first present may run before StartHook returns.
+        _ImGuiFontAtlas = imguiFontAtlas;
+
         if (!NSViewHook_t::Inst()->StartHook(keyCombinationCallback, toggleKeys, toggleKeysCount))
             return false;
 
@@ -79,7 +83,6 @@ bool OpenGLHook_t::StartHook(std::function<void()> keyCombinationCallback, Toggl
 
         INGAMEOVERLAY_INFO("Hooked OpenGL");
         _Hooked = true;
-        _ImGuiFontAtlas = imguiFontAtlas;
     }
     return true;
 }

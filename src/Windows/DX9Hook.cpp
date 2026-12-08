@@ -75,6 +75,10 @@ bool DX9Hook_t::StartHook(std::function<void()> keyCombinationCallback, ToggleKe
             return false;
         }
         
+        // HookFunction/method_setImplementation publishes callbacks immediately (BeginHook/EndHook
+        // are not a transaction). A first present may run before StartHook returns.
+        _ImGuiFontAtlas = imguiFontAtlas;
+
         if (!WindowHook_t::Inst()->StartHook(keyCombinationCallback, toggleKeys, toggleKeysCount))
             return false;
 
@@ -97,7 +101,6 @@ bool DX9Hook_t::StartHook(std::function<void()> keyCombinationCallback, ToggleKe
 
         INGAMEOVERLAY_INFO("Hooked DirectX 9");
         _Hooked = true;
-        _ImGuiFontAtlas = imguiFontAtlas;
     }
     return true;
 }

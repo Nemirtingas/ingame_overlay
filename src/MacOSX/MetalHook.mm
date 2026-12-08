@@ -96,6 +96,10 @@ bool MetalHook_t::StartHook(std::function<void()> keyCombinationCallback, Toggle
             return false;
         }
 
+        // HookFunction/method_setImplementation publishes callbacks immediately (BeginHook/EndHook
+        // are not a transaction). A first present may run before StartHook returns.
+        _ImGuiFontAtlas = imguiFontAtlas;
+
         if (!NSViewHook_t::Inst()->StartHook(keyCombinationCallback, toggleKeys, toggleKeysCount))
             return false;
         
@@ -105,7 +109,6 @@ bool MetalHook_t::StartHook(std::function<void()> keyCombinationCallback, Toggle
 
         INGAMEOVERLAY_INFO("Hooked Metal");
         _Hooked = true;
-        _ImGuiFontAtlas = imguiFontAtlas;
     }
     return true;
 }

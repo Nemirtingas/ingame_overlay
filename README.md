@@ -52,3 +52,36 @@ cmake -S . -B build -DINGAMEOVERLAY_USE_SPDLOG=ON
 ## License
 
 This project is licensed under the GNU General Public License (GPL). See [LICENSE](LICENSE).
+
+## Application MCP tools
+
+`AddMcpTool` copies name, description and JSON object schema; callbacks use byte strings,
+an opaque `McpToolResponse_t` and a borrowed UserParameter. Names contain 1-128 ASCII
+letters, digits, underscore, hyphen or dot. Built-in and application duplicates are refused.
+Registrations survive Stop/Start. Without MCP both registration methods return false.
+Callbacks run before OverlayProc on the render thread. SetText/SetError copy response bytes;
+the response must not escape the callback. Exceptions become tool errors.
+
+RemoveMcpTool waits for an executing callback without holding the registry or server lock.
+A queued call removed before execution returns a tool error without invoking application code.
+Self-removal returns false and keeps the tool registered: arrange removal after the callback.
+Callbacks may add tools or remove other tools. Do not call Stop, Release, or wait for a
+thread that is removing this callback from inside a callback. Start/Stop retain their existing
+external lifecycle synchronization requirement. Successful removal allows freeing UserParameter.
+
+Tools list notifications are coalesced by a 10 ms worker, only for initialized connections.
+Transport Send calls are serialized with responses, but may originate on this worker as well
+as the server thread; Send may PushMcpMessage or add/remove tools, but must not Stop/Release
+or wait for a response. No network IO runs in Add/Remove or on the render thread.
+
+## MCP server
+
+Build with `-DINGAMEOVERLAY_BUILD_MCP=ON` to include the server and install
+`ingame_overlay_mcp_bridge`. The server is inactive by default: the application
+must explicitly call `StartMcpServer` or `StartMcpServerWithTransport`. The default
+endpoint is restricted to the current user; custom transports are the application's
+responsibility. A connected client can inspect windows, capture screenshots, send
+overlay input and call application-registered tools. With the inspector enabled it
+can also inspect and manipulate ImGui items. Set
+`-DINGAMEOVERLAY_MCP_IMGUI_INSPECTOR=OFF` to exclude `imgui_*` tools and the
+ImGui test-engine hooks while retaining the other tools.
