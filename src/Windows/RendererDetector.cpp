@@ -335,10 +335,13 @@ static DirectX9Driver_t GetDX9Driver(std::filesystem::path const& directX9Librar
     params.Windowed = TRUE;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
 
+    // D3DCREATE_FPU_PRESERVE is added to keep precision mode for older dx9 games
+    constexpr DWORD behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE;
+
     if (Direct3DCreate9Ex != nullptr)
     {
         Direct3DCreate9Ex(D3D_SDK_VERSION, &pD3D);
-        pD3D->CreateDeviceEx(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, NULL, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, NULL, reinterpret_cast<IDirect3DDevice9Ex**>(&pDevice));
+        pD3D->CreateDeviceEx(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, NULL, behaviorFlags, &params, NULL, reinterpret_cast<IDirect3DDevice9Ex**>(&pDevice));
     }
 
     if (pDevice == nullptr)
@@ -355,7 +358,7 @@ static DirectX9Driver_t GetDX9Driver(std::filesystem::path const& directX9Librar
         {
             // D3DDEVTYPE_HAL
             pD3D = reinterpret_cast<IDirect3D9Ex*>(Direct3DCreate9(D3D_SDK_VERSION));
-            pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, NULL, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, &pDevice);
+            pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, NULL, behaviorFlags, &params, &pDevice);
         }
     }
 
