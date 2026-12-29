@@ -334,7 +334,10 @@ static DirectX9Driver_t GetDX9Driver(std::filesystem::path const& directX9Librar
     params.Windowed = TRUE;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
 
-    // D3DCREATE_FPU_PRESERVE is added to keep precision mode for older dx9 games
+    // Without D3DCREATE_FPU_PRESERVE, creating this dummy device switches the x87 FPU of the calling thread to
+    // single precision, and releasing the device doesn't restore it. This may be an application thread, whose
+    // double computations would then lose precision (reported as a slowdown in Borderlands 1).
+    // https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dcreate
     constexpr DWORD behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_FPU_PRESERVE;
 
     if (Direct3DCreate9Ex != nullptr)
