@@ -81,6 +81,10 @@ There is no automated test suite. "Testing" means the CI build succeeds on Windo
 
 ## Testing through MCP
 
+To drive a running overlay through these tools, follow the skill `ingameoverlay-mcp` (`.claude/skills/ingameoverlay-mcp/SKILL.md`, Agent
+Skills format: it points to `references/tools.md` for every tool and `references/connect.md` for the bridge). Keep it up to date when a
+tool, an argument or the bridge changes.
+
 `overlay_example` opens an MCP server when the `INGAMEOVERLAY_MCP` environment variable is set: Unix socket on Linux, named pipe on Windows, bootstrap service on macOS, restricted to the current user. Use it to check the hooks without a human in front of the window:
 
 ```bash

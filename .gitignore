@@ -9,7 +9,10 @@
 .mcp.json
 .vscode/mcp.json
 .agents/
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/ingameoverlay-*/
 .codex/
 .gemini/
 GEMINI.md
