@@ -407,6 +407,18 @@ if(${INGAMEOVERLAY_BUILD_TESTS})
     set_property(TARGET dx9_refcount_no_host_test PROPERTY
       MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<BOOL:${INGAMEOVERLAY_DYNAMIC_RUNTIME}>:DLL>")
 
+    # The x87 precision can't be changed on x64.
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+      add_executable(dx9_fpu_precision_test
+        tests/dx9/fpu_precision.cpp
+      )
+
+      target_link_libraries(dx9_fpu_precision_test PRIVATE ingame_overlay d3d9)
+
+      set_property(TARGET dx9_fpu_precision_test PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>$<$<BOOL:${INGAMEOVERLAY_DYNAMIC_RUNTIME}>:DLL>")
+    endif()
+
     add_executable(dx9_app
       tests/dx9/main.cpp
       deps/ImGui/imgui.cpp
